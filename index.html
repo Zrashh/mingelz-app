@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minglez - Gen-Z Video Conferencing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        .login-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .room-card {
+            transition: all 0.3s ease;
+        }
+        
+        .room-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .status-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .profile-image {
+            width: 32px;
+            height: 32px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Login/Register View -->
+    <div id="authView" class="login-bg min-h-screen flex items-center justify-center">
+        <div class="glass-card rounded-lg p-8 w-96 fade-in">
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
+                        <span class="text-white font-bold text-2xl">M</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-2">Minglez</h1>
+                    <p class="text-gray-700">Masuk ke akun Anda</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">Username</label>
+                        <input type="text" id="loginUsername" placeholder="Masukkan username" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Masukkan password" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button onclick="login()" class="w-full bg-white text-blue-600 py-2 px-4 rounded-lg hover:bg-gray-100 transition-colors font-medium">
+                        Masuk
+                    </button>
+                </div>
+                
+                <div class="text-center mt-6">
+                    <p class="text-gray-700">Belum punya akun? 
+                        <button onclick="showRegister()" class="text-blue-600 font-medium hover:underline">Daftar di sini</button>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" style="display: none;">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
+                        <span class="text-white font-bold text-2xl">M</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-2">Buat Akun Baru</h1>
+                    <p class="text-gray-700">Bergabung dengan Minglez</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">Nama Lengkap</label>
+                        <input type="text" id="registerFullName" placeholder="Masukkan nama lengkap" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">Username</label>
+                        <input type="text" id="registerUsername" placeholder="Pilih username unik" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-600 mt-1">Username harus unik dan tidak boleh sama dengan pengguna lain</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">Email</label>
+                        <input type="email" id="registerEmail" placeholder="Masukkan email" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">Password</label>
+                        <input type="password" id="registerPassword" placeholder="Buat password" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button onclick="register()" class="w-full bg-white text-blue-600 py-2 px-4 rounded-lg hover:bg-gray-100 transition-colors font-medium">
+                        Daftar
+                    </button>
+                </div>
+                
+                <div class="text-center mt-6">
+                    <p class="text-gray-700">Sudah punya akun? 
+                        <button onclick="showLogin()" class="text-blue-600 font-medium hover:underline">Masuk di sini</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass-card border-b" id="mainNav" style="display: none;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mr-3 shadow-lg">
+                            <span class="text-white font-bold text-lg">M</span>
+                        </div>
+                        <h1 class="text-xl font-bold text-gray-900 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Minglez</h1>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button onclick="showHelp()" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
+                        Bantuan
+                    </button>
+                    <button onclick="showProfile()" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
+                        Profile
+                    </button>
+                    <button onclick="showSettings()" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
+                        Settings
+                    </button>
+                    <button onclick="logout()" class="text-red-600 hover:text-red-800 px-3 py-2 rounded-md text-sm font-medium">
+                        Keluar
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <img id="userProfileImage" src="" alt="Profile" class="w-8 h-8 rounded-full profile-image" style="display: none;">
+                        <div id="userInitials" class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                            <span class="text-sm font-medium text-gray-700" id="userInitialsText">JD</span>
+                        </div>
+                        <span class="text-sm text-gray-700" id="userDisplayName">John Doe</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" id="mainContent" style="display: none;">
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="fade-in">
+            <!-- Header -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Meeting Rooms</h2>
+                <p class="text-gray-600">Pilih atau buat ruangan meeting untuk memulai</p>
+                
+                <!-- Tab Navigation -->
+                <div class="flex space-x-1 mt-4 bg-gray-100 p-1 rounded-lg w-fit">
+                    <button onclick="showTab('active')" id="activeTab" class="px-4 py-2 rounded-md text-sm font-medium bg-white text-blue-600 shadow-sm">
+                        Active Rooms
+                    </button>
+                    <button onclick="showTab('scheduled')" id="scheduledTab" class="px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900">
+                        Scheduled
+                    </button>
+                    <button onclick="showTab('history')" id="historyTab" class="px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900">
+                        History
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <button onclick="createInstantMeeting()" class="glass-card p-6 rounded-lg text-left hover:shadow-lg transition-all duration-300">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Instant Meeting</h3>
+                            <p class="text-sm text-gray-600">Mulai meeting sekarang</p>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="scheduleRoom()" class="glass-card p-6 rounded-lg text-left hover:shadow-lg transition-all duration-300">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Schedule Room</h3>
+                            <p class="text-sm text-gray-600">Jadwalkan meeting</p>
+                        </div>
+                    </div>
+                </button>
+
+                <button onclick="joinRoom()" class="glass-card p-6 rounded-lg text-left hover:shadow-lg transition-all duration-300">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Join Room</h3>
+                            <p class="text-sm text-gray-600">Masuk dengan Room ID</p>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="tabContent">
+                <!-- Active Rooms Tab -->
+                <div id="activeRoomsTab" class="tab-content">
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Active Rooms</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="activeRooms">
+                            <!-- Room cards will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scheduled Meetings Tab -->
+                <div id="scheduledMeetingsTab" class="tab-content hidden">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Scheduled Meetings</h3>
+                        <div class="glass-card rounded-lg overflow-hidden">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-gray-900">Upcoming Meetings</h4>
+                                    <div class="flex space-x-2">
+                                        <button onclick="showInviteModal()" class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition-colors">
+                                            Invite
+                                        </button>
+                                        <button onclick="refreshSchedule()" class="text-blue-600 hover:text-blue-800 text-sm">
+                                            Refresh
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="divide-y divide-gray-200" id="scheduledMeetings">
+                                <!-- Scheduled meetings will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meeting History Tab -->
+                <div id="meetingHistoryTab" class="tab-content hidden">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Meeting History</h3>
+                        <div class="glass-card rounded-lg overflow-hidden">
+                            <div class="px-6 py-4 border-b border-gray-200">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-gray-900">Past Meetings</h4>
+                                    <div class="flex space-x-2">
+                                        <button onclick="clearHistory()" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition-colors">
+                                            Clear History
+                                        </button>
+                                        <button onclick="exportHistory()" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors">
+                                            Export
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="divide-y divide-gray-200" id="meetingHistoryList">
+                                <!-- Meeting history will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meeting Room View -->
+        <div id="meetingView" class="hidden">
+            <div class="flex h-screen -mt-8">
+                <!-- Main Video Area -->
+                <div class="flex-1 flex flex-col">
+                    <!-- Meeting Header -->
+                    <div class="glass-card p-4 flex items-center justify-between border-b">
+                        <div class="flex items-center space-x-4">
+                            <button onclick="leaveMeeting()" class="text-gray-600 hover:text-gray-900">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                                </svg>
+                            </button>
+                            <div>
+                                <h3 class="font-semibold text-gray-900" id="roomTitle">Meeting Room</h3>
+                                <p class="text-sm text-gray-600" id="roomInfo">Room ID: MS-2024</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2 text-sm text-gray-600">
+                                <div class="w-2 h-2 bg-green-500 rounded-full status-indicator"></div>
+                                <span>Recording</span>
+                            </div>
+                            <div class="text-sm text-gray-600" id="meetingDuration">00:00:00</div>
+                        </div>
+                    </div>
+
+                    <!-- Video Grid -->
+                    <div class="flex-1 p-4 bg-gray-50">
+                        <div class="grid grid-cols-2 gap-4 h-full" id="videoGrid">
+                            <!-- Video participants will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Control Bar -->
+                    <div class="glass-card p-4 border-t">
+                        <div class="flex items-center justify-center space-x-4">
+                            <button onclick="toggleMicrophone()" id="micButton" class="w-12 h-12 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center transition-colors">
+                                <svg class="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                            
+                            <button onclick="toggleCamera()" id="cameraButton" class="w-12 h-12 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center transition-colors">
+                                <svg class="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V9.414l3.707 3.707A1 1 0 0018 12V8a1 1 0 00-1.707-.707L13 10.586V7a2 2 0 00-2-2H4z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                            
+                            <button onclick="toggleShareScreen()" id="shareScreenButton" class="w-12 h-12 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center transition-colors">
+                                <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </button>
+                            
+                            <button onclick="toggleWhiteboard()" id="whiteboardButton" class="w-12 h-12 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center transition-colors">
+                                <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                </svg>
+                            </button>
+                            
+                            <button onclick="toggleRecording()" id="recordButton" class="w-12 h-12 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center transition-colors">
+                                <svg class="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                            
+                            <button onclick="endMeeting()" class="w-12 h-12 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center transition-colors">
+                                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 6.707 6.293a1 1 0 00-1.414 1.414L8.586 11l-3.293 3.293a1 1 0 001.414 1.414L10 12.414l3.293 3.293a1 1 0 001.414-1.414L11.414 11l3.293-3.293z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Join Room Modal -->
+    <div id="joinRoomModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="glass-card rounded-lg p-6 w-96 fade-in">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Join Meeting Room</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Room ID</label>
+                    <input type="text" id="joinRoomId" placeholder="Enter Room ID" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Your Name</label>
+                    <input type="text" id="joinUserName" placeholder="Enter your name" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="closeJoinModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="joinMeetingRoom()" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        Join
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Room Modal -->
+    <div id="scheduleRoomModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="glass-card rounded-lg p-6 w-96 fade-in">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Schedule Meeting</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Meeting Title</label>
+                    <input type="text" id="scheduleTitle" placeholder="Enter meeting title" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Date & Time</label>
+                    <input type="datetime-local" id="scheduleDateTime" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Duration (minutes)</label>
+                    <input type="number" id="scheduleDuration" placeholder="60" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="closeScheduleModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="createScheduledMeeting()" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        Schedule
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="glass-card rounded-lg p-6 w-96 max-h-96 overflow-y-auto fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Profile Saya</h3>
+                <button onclick="closeProfileModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- Profile Picture -->
+                <div class="text-center">
+                    <div class="relative inline-block">
+                        <img id="profileImagePreview" src="" alt="Profile" class="w-20 h-20 rounded-full object-cover mx-auto" style="display: none;">
+                        <div id="profileInitialsLarge" class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto">
+                            JD
+                        </div>
+                        <button onclick="document.getElementById('profileImageInput').click()" class="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-1 hover:bg-blue-700">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <input type="file" id="profileImageInput" accept="image/*" style="display: none;" onchange="handleProfileImageUpload(event)">
+                </div>
+                
+                <!-- User Info -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="profileFullName" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <div class="flex space-x-2">
+                            <input type="text" id="profileUsername" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" readonly>
+                            <button onclick="enableUsernameEdit()" id="editUsernameBtn" class="bg-blue-600 text-white px-3 py-2 rounded-lg text-sm hover:bg-blue-700 transition-colors">
+                                Edit
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1" id="usernameChangeInfo">Username dapat diubah setiap 14 hari</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="profileEmail" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Bergabung Sejak</label>
+                        <input type="text" id="profileJoinDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-100" readonly>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex space-x-3 pt-4">
+                    <button onclick="saveProfile()" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        Simpan
+                    </button>
+                    <button onclick="closeProfileModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="glass-card rounded-lg p-6 w-96 max-h-96 overflow-y-auto fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Pengaturan</h3>
+                <button onclick="closeSettingsModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- Audio Settings -->
+                <div>
+                    <h4 class="font-medium text-gray-900 mb-3">Audio</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm text-gray-700">Mikrofon Default</label>
+                            <select id="microphoneSelect" class="border border-gray-300 rounded px-2 py-1 text-sm">
+                                <option>Default Microphone</option>
+                                <option>Built-in Microphone</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm text-gray-700">Speaker Default</label>
+                            <select id="speakerSelect" class="border border-gray-300 rounded px-2 py-1 text-sm">
+                                <option>Default Speaker</option>
+                                <option>Built-in Speaker</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Video Settings -->
+                <div>
+                    <h4 class="font-medium text-gray-900 mb-3">Video</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm text-gray-700">Kamera Default</label>
+                            <select id="cameraSelect" class="border border-gray-300 rounded px-2 py-1 text-sm">
+                                <option>Default Camera</option>
+                                <option>Built-in Camera</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm text-gray-700">Kualitas Video</label>
+                            <select id="videoQualitySelect" class="border border-gray-300 rounded px-2 py-1 text-sm">
+                                <option>HD (720p)</option>
+                                <option>Full HD (1080p)</option>
+                                <option>SD (480p)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notification Settings -->
+                <div>
+                    <h4 class="font-medium text-gray-900 mb-3">Notifikasi</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm text-gray-700">Notifikasi Meeting</label>
+                            <input type="checkbox" id="meetingNotifications" class="rounded" checked>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm text-gray-700">Notifikasi Chat</label>
+                            <input type="checkbox" id="chatNotifications" class="rounded" checked>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex space-x-3 pt-4">
+                    <button onclick="saveSettings()" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        Simpan
+                    </button>
+                    <button onclick="closeSettingsModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invite Modal -->
+    <div id="inviteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="glass-card rounded-lg p-6 w-96 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Invite Teman</h3>
+                <button onclick="closeInviteModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username Teman</label>
+                    <input type="text" id="inviteUsername" placeholder="Masukkan username teman" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pesan (Opsional)</label>
+                    <textarea id="inviteMessage" placeholder="Tulis pesan invite..." class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 h-20 resize-none"></textarea>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button onclick="sendInvite()" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                        Kirim Invite
+                    </button>
+                    <button onclick="closeInviteModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="glass-card rounded-lg p-6 w-96 max-h-96 overflow-y-auto fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Panduan Minglez</h3>
+                <button onclick="closeHelpModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-4 text-sm text-gray-700">
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-2">🚀 Memulai Meeting</h4>
+                    <ul class="space-y-1 ml-4">
+                        <li>• <strong>Instant Meeting:</strong> Mulai meeting langsung</li>
+                        <li>• <strong>Schedule Room:</strong> Jadwalkan meeting untuk nanti</li>
+                        <li>• <strong>Join Room:</strong> Masuk dengan Room ID</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-2">🎮 Kontrol Meeting</h4>
+                    <ul class="space-y-1 ml-4">
+                        <li>• <strong>🎤 Mikrofon:</strong> Nyalakan/matikan suara</li>
+                        <li>• <strong>📹 Kamera:</strong> Nyalakan/matikan video</li>
+                        <li>• <strong>🔴 End:</strong> Akhiri meeting</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-2">💡 Tips</h4>
+                    <ul class="space-y-1 ml-4">
+                        <li>• Gunakan headset untuk audio yang lebih baik</li>
+                        <li>• Pastikan koneksi internet stabil</li>
+                        <li>• Matikan mikrofon saat tidak berbicara</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentView = 'auth';
+        let currentUser = null;
+        let currentRoom = null;
+        let meetingStartTime = null;
+        let meetingTimer = null;
+        let isMicOn = true;
+        let isCameraOn = false;
+        
+        // User management - Load from localStorage or start with empty array
+        let users = JSON.parse(localStorage.getItem('minglez_users')) || [];
+        
+        // Settings data
+        let userSettings = JSON.parse(localStorage.getItem('minglez_settings')) || {
+            microphone: 'Default Microphone',
+            speaker: 'Default Speaker',
+            camera: 'Default Camera',
+            videoQuality: 'HD (720p)',
+            meetingNotifications: true,
+            chatNotifications: true
+        };
+        
+        // Check if user is logged in on page load
+        const savedUser = localStorage.getItem('minglez_currentUser');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            showDashboard();
+        }
+
+        // Data storage - Load from localStorage or start with empty arrays
+        let activeRooms = JSON.parse(localStorage.getItem('minglez_activeRooms')) || [];
+        let scheduledMeetings = JSON.parse(localStorage.getItem('minglez_scheduledMeetings')) || [];
+        let meetingHistory = JSON.parse(localStorage.getItem('minglez_meetingHistory')) || [];
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('minglez_users', JSON.stringify(users));
+            localStorage.setItem('minglez_activeRooms', JSON.stringify(activeRooms));
+            localStorage.setItem('minglez_scheduledMeetings', JSON.stringify(scheduledMeetings));
+            localStorage.setItem('minglez_meetingHistory', JSON.stringify(meetingHistory));
+            localStorage.setItem('minglez_settings', JSON.stringify(userSettings));
+        }
+
+        // Authentication functions
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+        
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+        
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            if (!username || !password) {
+                showNotification('Mohon isi semua kolom', 'error');
+                return;
+            }
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('minglez_currentUser', JSON.stringify(user));
+                showDashboard();
+                showNotification(`Selamat datang, ${user.fullName}!`, 'success');
+            } else {
+                showNotification('Username atau password salah', 'error');
+            }
+        }
+        
+        function register() {
+            const fullName = document.getElementById('registerFullName').value.trim();
+            const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+            
+            if (!fullName || !username || !email || !password) {
+                showNotification('Mohon isi semua kolom', 'error');
+                return;
+            }
+            
+            // Check if username already exists
+            if (users.find(u => u.username === username)) {
+                showNotification('Username sudah digunakan, pilih username lain', 'error');
+                return;
+            }
+            
+            // Check if email already exists
+            if (users.find(u => u.email === email)) {
+                showNotification('Email sudah terdaftar', 'error');
+                return;
+            }
+            
+            const newUser = {
+                id: users.length + 1,
+                username: username,
+                password: password,
+                fullName: fullName,
+                email: email,
+                profileImage: null,
+                joinDate: new Date().toISOString().split('T')[0],
+                lastUsernameChange: null
+            };
+            
+            users.push(newUser);
+            currentUser = newUser;
+            localStorage.setItem('minglez_currentUser', JSON.stringify(newUser));
+            saveData();
+            showDashboard();
+            showNotification('Akun berhasil dibuat!', 'success');
+        }
+        
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                try {
+                    // End meeting if in progress
+                    if (currentView === 'meeting') {
+                        if (meetingTimer) {
+                            clearInterval(meetingTimer);
+                            meetingTimer = null;
+                        }
+                    }
+                    
+                    // Hide whiteboard if open
+                    const whiteboardModal = document.getElementById('whiteboardModal');
+                    if (whiteboardModal) {
+                        whiteboardModal.style.display = 'none';
+                    }
+                    
+                    // Close any open modals
+                    const modals = ['joinRoomModal', 'scheduleRoomModal', 'profileModal', 'settingsModal', 'inviteModal', 'helpModal'];
+                    modals.forEach(modalId => {
+                        const modal = document.getElementById(modalId);
+                        if (modal) {
+                            modal.style.display = 'none';
+                        }
+                    });
+                    
+                    // Reset all states
+                    currentUser = null;
+                    currentRoom = null;
+                    meetingStartTime = null;
+                    currentView = 'auth';
+                    
+                    // Clear localStorage
+                    localStorage.removeItem('minglez_currentUser');
+                    
+                    // Clear form inputs
+                    const loginUsername = document.getElementById('loginUsername');
+                    const loginPassword = document.getElementById('loginPassword');
+                    if (loginUsername) loginUsername.value = '';
+                    if (loginPassword) loginPassword.value = '';
+                    
+                    // Reset UI states
+                    isMicOn = true;
+                    isCameraOn = false;
+                    isShareScreenOn = false;
+                    isWhiteboardOn = false;
+                    isRecording = false;
+                    
+                    // Reset meeting controls if they exist
+                    resetMeetingControls();
+                    
+                    // Show auth view and hide all other views
+                    const authView = document.getElementById('authView');
+                    const mainNav = document.getElementById('mainNav');
+                    const mainContent = document.getElementById('mainContent');
+                    const meetingView = document.getElementById('meetingView');
+                    const dashboardView = document.getElementById('dashboardView');
+                    
+                    if (authView) authView.style.display = 'flex';
+                    if (mainNav) mainNav.style.display = 'none';
+                    if (mainContent) mainContent.style.display = 'none';
+                    if (meetingView) meetingView.classList.add('hidden');
+                    if (dashboardView) dashboardView.style.display = 'none';
+                    
+                    // Reset to login form
+                    showLogin();
+                    
+                    showNotification('Anda telah keluar', 'info');
+                } catch (error) {
+                    console.error('Error during logout:', error);
+                    // Force logout even if there's an error
+                    window.location.reload();
+                }
+            }
+        }
+        
+        function showAuth() {
+            currentView = 'auth';
+            document.getElementById('authView').style.display = 'flex';
+            document.getElementById('mainNav').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('meetingView').classList.add('hidden');
+        }
+        
+        function showDashboard() {
+            currentView = 'dashboard';
+            document.getElementById('authView').style.display = 'none';
+            document.getElementById('mainNav').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('meetingView').classList.add('hidden');
+            
+            updateUserDisplay();
+            showTab('active'); // Show active tab by default
+        }
+        
+        // Tab switching function
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.add('hidden'));
+            
+            // Remove active class from all tabs
+            const tabs = ['activeTab', 'scheduledTab', 'historyTab'];
+            tabs.forEach(tabId => {
+                const tab = document.getElementById(tabId);
+                if (tab) {
+                    tab.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+                    tab.classList.add('text-gray-600', 'hover:text-gray-900');
+                }
+            });
+            
+            // Show selected tab content and activate tab
+            if (tabName === 'active') {
+                document.getElementById('activeRoomsTab').classList.remove('hidden');
+                const activeTab = document.getElementById('activeTab');
+                if (activeTab) {
+                    activeTab.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                    activeTab.classList.remove('text-gray-600', 'hover:text-gray-900');
+                }
+                loadActiveRooms();
+            } else if (tabName === 'scheduled') {
+                document.getElementById('scheduledMeetingsTab').classList.remove('hidden');
+                const scheduledTab = document.getElementById('scheduledTab');
+                if (scheduledTab) {
+                    scheduledTab.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                    scheduledTab.classList.remove('text-gray-600', 'hover:text-gray-900');
+                }
+                loadScheduledMeetings();
+            } else if (tabName === 'history') {
+                document.getElementById('meetingHistoryTab').classList.remove('hidden');
+                const historyTab = document.getElementById('historyTab');
+                if (historyTab) {
+                    historyTab.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                    historyTab.classList.remove('text-gray-600', 'hover:text-gray-900');
+                }
+                loadMeetingHistory();
+            }
+        }
+        
+        function updateUserDisplay() {
+            if (currentUser) {
+                document.getElementById('userDisplayName').textContent = currentUser.fullName;
+                
+                const initials = currentUser.fullName.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.getElementById('userInitialsText').textContent = initials;
+                
+                if (currentUser.profileImage) {
+                    document.getElementById('userProfileImage').src = currentUser.profileImage;
+                    document.getElementById('userProfileImage').style.display = 'block';
+                    document.getElementById('userInitials').style.display = 'none';
+                } else {
+                    document.getElementById('userProfileImage').style.display = 'none';
+                    document.getElementById('userInitials').style.display = 'flex';
+                }
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            if (currentUser) {
+                showDashboard();
+            } else {
+                showAuth();
+            }
+        });
+
+        // Dashboard functions
+        function loadActiveRooms() {
+            const container = document.getElementById('activeRooms');
+            container.innerHTML = '';
+
+            if (activeRooms.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-8 text-gray-500">
+                        <svg class="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                        <p>Tidak ada room aktif saat ini</p>
+                    </div>
+                `;
+                return;
+            }
+
+            activeRooms.forEach((room, index) => {
+                const roomCard = document.createElement('div');
+                roomCard.className = 'glass-card p-6 rounded-lg room-card relative';
+                
+                const statusColor = room.status === 'active' ? 'bg-green-500' : 'bg-yellow-500';
+                const statusText = room.status === 'active' ? 'Active' : 'Waiting';
+                
+                roomCard.innerHTML = `
+                    <button onclick="deleteActiveRoom(${index})" class="absolute top-2 right-2 text-red-500 hover:text-red-700 p-1 z-10" title="Hapus Room">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clip-rule="evenodd"/>
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                    <div class="cursor-pointer" onclick="joinActiveRoom(${index})">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 ${statusColor} rounded-full"></div>
+                                <span class="text-sm font-medium text-gray-600">${statusText}</span>
+                            </div>
+                            <span class="text-sm text-gray-500">${room.duration}</span>
+                        </div>
+                        <h4 class="font-semibold text-gray-900 mb-2">${room.title}</h4>
+                        <p class="text-sm text-gray-600 mb-3">Host: ${room.host}</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">${room.participants} participants</span>
+                            <span class="text-sm font-medium text-blue-600">Room ${room.id}</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(roomCard);
+            });
+        }
+        
+        function deleteActiveRoom(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus room ini?')) {
+                activeRooms.splice(index, 1);
+                saveData();
+                loadActiveRooms();
+                showNotification('Room berhasil dihapus', 'success');
+            }
+        }
+        
+        function joinActiveRoom(index) {
+            const room = activeRooms[index];
+            currentRoom = room;
+            startMeeting(room);
+        }
+
+        function loadScheduledMeetings() {
+            const container = document.getElementById('scheduledMeetings');
+            container.innerHTML = '';
+
+            if (scheduledMeetings.length === 0) {
+                container.innerHTML = `
+                    <div class="px-6 py-8 text-center text-gray-500">
+                        <svg class="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <p>Tidak ada meeting yang dijadwalkan</p>
+                        <button onclick="scheduleRoom()" class="mt-2 text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            Jadwalkan Meeting Baru
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            scheduledMeetings.forEach((meeting, index) => {
+                const meetingDiv = document.createElement('div');
+                meetingDiv.className = 'px-6 py-4 hover:bg-gray-50 border-b border-gray-100 last:border-b-0';
+                
+                const meetingTime = new Date(meeting.time);
+                const timeString = meetingTime.toLocaleString('id-ID', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const now = new Date();
+                const isUpcoming = meetingTime > now;
+                const isPast = meetingTime < now;
+                
+                meetingDiv.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <h5 class="font-medium text-gray-900">${meeting.title}</h5>
+                                ${isPast ? '<span class="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs">Selesai</span>' : ''}
+                                ${isUpcoming ? '<span class="bg-green-100 text-green-600 px-2 py-1 rounded-full text-xs">Akan Datang</span>' : ''}
+                            </div>
+                            <p class="text-sm text-gray-600 mb-1">${timeString}</p>
+                            <p class="text-sm text-gray-500">Durasi: ${meeting.duration} menit • ${meeting.participants.length} peserta</p>
+                            <p class="text-xs text-gray-400 mt-1">ID: ${meeting.id}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            ${isUpcoming ? `<button onclick="startScheduledMeeting('${meeting.id}')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors">
+                                Mulai
+                            </button>` : ''}
+                            <button onclick="deleteScheduledMeeting('${meeting.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition-colors" title="Hapus Meeting">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clip-rule="evenodd"/>
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(meetingDiv);
+            });
+        }
+        
+        function deleteScheduledMeeting(meetingId) {
+            if (confirm('Apakah Anda yakin ingin menghapus meeting ini?')) {
+                const index = scheduledMeetings.findIndex(m => m.id === meetingId);
+                if (index !== -1) {
+                    scheduledMeetings.splice(index, 1);
+                    saveData();
+                    loadScheduledMeetings();
+                    showNotification('Meeting berhasil dihapus', 'success');
+                } else {
+                    showNotification('Meeting tidak ditemukan', 'error');
+                }
+            }
+        }
+
+        // Meeting history functions
+        function loadMeetingHistory() {
+            const container = document.getElementById('meetingHistoryList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+
+            if (meetingHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="px-6 py-8 text-center text-gray-500">
+                        <svg class="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p>Belum ada riwayat meeting</p>
+                        <p class="text-sm mt-1">Meeting yang telah selesai akan muncul di sini</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by end time (newest first)
+            const sortedHistory = [...meetingHistory].sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
+
+            sortedHistory.forEach((meeting, index) => {
+                const meetingDiv = document.createElement('div');
+                meetingDiv.className = 'px-6 py-4 hover:bg-gray-50 border-b border-gray-100 last:border-b-0';
+                
+                const startTime = new Date(meeting.startTime);
+                const endTime = new Date(meeting.endTime);
+                const duration = Math.floor((endTime - startTime) / 1000 / 60); // in minutes
+                
+                const startTimeString = startTime.toLocaleString('id-ID', {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const statusColor = meeting.status === 'completed' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600';
+                const statusText = meeting.status === 'completed' ? 'Selesai' : 'Terputus';
+                
+                meetingDiv.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <h5 class="font-medium text-gray-900">${meeting.title}</h5>
+                                <span class="${statusColor} px-2 py-1 rounded-full text-xs">${statusText}</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-1">${startTimeString}</p>
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <span>Durasi: ${duration} menit</span>
+                                <span>Host: ${meeting.host}</span>
+                                <span>Peserta: ${meeting.participantCount}</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">ID: ${meeting.id}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="viewMeetingDetails('${meeting.id}')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors">
+                                Detail
+                            </button>
+                            <button onclick="deleteMeetingHistory('${meeting.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition-colors" title="Hapus dari History">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clip-rule="evenodd"/>
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(meetingDiv);
+            });
+        }
+        
+        function saveMeetingToHistory(room, status = 'completed') {
+            const meeting = {
+                id: room.id,
+                title: room.title,
+                host: room.host || currentUser.fullName,
+                startTime: meetingStartTime ? new Date(meetingStartTime).toISOString() : new Date().toISOString(),
+                endTime: new Date().toISOString(),
+                participantCount: room.participants || 1,
+                status: status, // 'completed' or 'interrupted'
+                userId: currentUser.id
+            };
+            
+            meetingHistory.push(meeting);
+            saveData();
+        }
+        
+        function clearHistory() {
+            if (confirm('Apakah Anda yakin ingin menghapus semua riwayat meeting? Tindakan ini tidak dapat dibatalkan.')) {
+                meetingHistory = [];
+                saveData();
+                loadMeetingHistory();
+                showNotification('Riwayat meeting berhasil dihapus', 'success');
+            }
+        }
+        
+        function deleteMeetingHistory(meetingId) {
+            if (confirm('Apakah Anda yakin ingin menghapus meeting ini dari riwayat?')) {
+                const index = meetingHistory.findIndex(m => m.id === meetingId);
+                if (index !== -1) {
+                    meetingHistory.splice(index, 1);
+                    saveData();
+                    loadMeetingHistory();
+                    showNotification('Meeting berhasil dihapus dari riwayat', 'success');
+                } else {
+                    showNotification('Meeting tidak ditemukan', 'error');
+                }
+            }
+        }
+        
+        function exportHistory() {
+            if (meetingHistory.length === 0) {
+                showNotification('Tidak ada riwayat meeting untuk diekspor', 'warning');
+                return;
+            }
+            
+            // Create CSV content
+            let csvContent = 'ID Meeting,Judul,Host,Tanggal Mulai,Tanggal Selesai,Durasi (menit),Peserta,Status\n';
+            
+            meetingHistory.forEach(meeting => {
+                const startTime = new Date(meeting.startTime);
+                const endTime = new Date(meeting.endTime);
+                const duration = Math.floor((endTime - startTime) / 1000 / 60);
+                
+                csvContent += `"${meeting.id}","${meeting.title}","${meeting.host}","${startTime.toLocaleString('id-ID')}","${endTime.toLocaleString('id-ID')}","${duration}","${meeting.participantCount}","${meeting.status}"\n`;
+            });
+            
+            // Create and download file
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `minglez-meeting-history-${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Riwayat meeting berhasil diekspor', 'success');
+        }
+        
+        function viewMeetingDetails(meetingId) {
+            const meeting = meetingHistory.find(m => m.id === meetingId);
+            if (!meeting) {
+                showNotification('Meeting tidak ditemukan', 'error');
+                return;
+            }
+            
+            const startTime = new Date(meeting.startTime);
+            const endTime = new Date(meeting.endTime);
+            const duration = Math.floor((endTime - startTime) / 1000 / 60);
+            
+            const detailsHtml = `
+                <div class="space-y-3">
+                    <div><strong>ID Meeting:</strong> ${meeting.id}</div>
+                    <div><strong>Judul:</strong> ${meeting.title}</div>
+                    <div><strong>Host:</strong> ${meeting.host}</div>
+                    <div><strong>Tanggal Mulai:</strong> ${startTime.toLocaleString('id-ID')}</div>
+                    <div><strong>Tanggal Selesai:</strong> ${endTime.toLocaleString('id-ID')}</div>
+                    <div><strong>Durasi:</strong> ${duration} menit</div>
+                    <div><strong>Jumlah Peserta:</strong> ${meeting.participantCount}</div>
+                    <div><strong>Status:</strong> ${meeting.status === 'completed' ? 'Selesai Normal' : 'Terputus'}</div>
+                </div>
+            `;
+            
+            // Create modal for details
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="glass-card rounded-lg p-6 w-96 fade-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Detail Meeting</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                            </svg>
+                        </button>
+                    </div>
+                    ${detailsHtml}
+                    <div class="mt-6">
+                        <button onclick="this.closest('.fixed').remove()" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Room management functions
+        function createInstantMeeting() {
+            const roomId = 'MS-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            const room = {
+                id: roomId,
+                title: 'Instant Meeting',
+                host: currentUser.fullName,
+                participants: 1,
+                status: 'active',
+                duration: '0 min'
+            };
+            
+            currentRoom = room;
+            startMeeting(room);
+            showNotification('Meeting instan berhasil dibuat!', 'success');
+        }
+
+        function joinRoom() {
+            document.getElementById('joinRoomModal').style.display = 'flex';
+        }
+
+        function closeJoinModal() {
+            document.getElementById('joinRoomModal').style.display = 'none';
+        }
+
+        function joinMeetingRoom() {
+            const roomId = document.getElementById('joinRoomId').value.trim();
+            const userName = document.getElementById('joinUserName').value.trim();
+            
+            if (!roomId || !userName) {
+                showNotification('Mohon isi semua kolom', 'error');
+                return;
+            }
+            
+            const room = {
+                id: roomId,
+                title: 'Joined Meeting',
+                host: userName,
+                participants: 1,
+                status: 'active'
+            };
+            
+            currentRoom = room;
+            closeJoinModal();
+            startMeeting(room);
+            showNotification(`Berhasil masuk ke ruangan ${roomId}!`, 'success');
+        }
+
+        function scheduleRoom() {
+            document.getElementById('scheduleRoomModal').style.display = 'flex';
+        }
+
+        function closeScheduleModal() {
+            document.getElementById('scheduleRoomModal').style.display = 'none';
+        }
+
+        function createScheduledMeeting() {
+            const title = document.getElementById('scheduleTitle').value.trim();
+            const dateTime = document.getElementById('scheduleDateTime').value;
+            const duration = document.getElementById('scheduleDuration').value;
+            
+            if (!title || !dateTime || !duration) {
+                showNotification('Mohon isi semua kolom', 'error');
+                return;
+            }
+            
+            const meeting = {
+                id: 'SM-' + Math.random().toString(36).substr(2, 3).toUpperCase(),
+                title: title,
+                time: dateTime,
+                duration: parseInt(duration),
+                participants: [currentUser.fullName]
+            };
+            
+            scheduledMeetings.push(meeting);
+            saveData();
+            loadScheduledMeetings();
+            closeScheduleModal();
+            showNotification('Meeting berhasil dijadwalkan!', 'success');
+            
+            // Clear form
+            document.getElementById('scheduleTitle').value = '';
+            document.getElementById('scheduleDateTime').value = '';
+            document.getElementById('scheduleDuration').value = '';
+        }
+
+        function startScheduledMeeting(meetingId) {
+            const meeting = scheduledMeetings.find(m => m.id === meetingId);
+            if (!meeting) {
+                showNotification('Meeting tidak ditemukan', 'error');
+                return;
+            }
+            
+            const room = {
+                id: meeting.id,
+                title: meeting.title,
+                host: currentUser.fullName,
+                participants: meeting.participants.length,
+                status: 'active'
+            };
+            
+            currentRoom = room;
+            startMeeting(room);
+        }
+
+        // Meeting functions
+        function startMeeting(room) {
+            currentView = 'meeting';
+            document.getElementById('dashboardView').style.display = 'none';
+            document.getElementById('meetingView').classList.remove('hidden');
+            
+            document.getElementById('roomTitle').textContent = room.title;
+            document.getElementById('roomInfo').textContent = `Room ID: ${room.id}`;
+            
+            meetingStartTime = Date.now();
+            startMeetingTimer();
+            loadVideoGrid();
+        }
+
+        function startMeetingTimer() {
+            meetingTimer = setInterval(() => {
+                if (meetingStartTime) {
+                    const elapsed = Math.floor((Date.now() - meetingStartTime) / 1000);
+                    const hours = Math.floor(elapsed / 3600);
+                    const minutes = Math.floor((elapsed % 3600) / 60);
+                    const seconds = elapsed % 60;
+                    
+                    document.getElementById('meetingDuration').textContent = 
+                        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function loadVideoGrid() {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = '';
+            
+            // Main video (self)
+            const mainVideo = document.createElement('div');
+            mainVideo.className = 'relative bg-gray-800 rounded-lg overflow-hidden';
+            mainVideo.id = 'mainVideoContainer';
+            mainVideo.innerHTML = `
+                <video id="localVideo" class="w-full h-full object-cover" autoplay muted style="display: none;"></video>
+                <div id="localVideoPlaceholder" class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white text-xl mb-2">
+                            ${currentUser.fullName.split(' ').map(n => n[0]).join('').toUpperCase()}
+                        </div>
+                        <p class="text-white font-medium">${currentUser.fullName}</p>
+                        <p class="text-gray-300 text-sm">Camera off</p>
+                    </div>
+                </div>
+                <div class="absolute bottom-4 left-4 bg-black bg-opacity-50 px-2 py-1 rounded text-white text-sm">
+                    You
+                </div>
+                <div class="absolute top-4 right-4 flex space-x-1">
+                    <span id="micStatus" class="bg-green-500 px-2 py-1 rounded text-xs text-white">🎤</span>
+                    <span id="cameraStatus" class="bg-red-500 px-2 py-1 rounded text-xs text-white" style="display: none;">📹</span>
+                </div>
+            `;
+            grid.appendChild(mainVideo);
+            
+            // Other participants
+            const participants = [
+                { name: 'Sarah Johnson', initials: 'SJ', color: 'bg-purple-600' },
+                { name: 'Mike Chen', initials: 'MC', color: 'bg-green-600' },
+                { name: 'Alex Rivera', initials: 'AR', color: 'bg-orange-600' }
+            ];
+            
+            participants.forEach(participant => {
+                const videoDiv = document.createElement('div');
+                videoDiv.className = 'relative bg-gray-800 rounded-lg overflow-hidden';
+                videoDiv.innerHTML = `
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-16 h-16 ${participant.color} rounded-full flex items-center justify-center text-white text-xl mb-2">
+                                ${participant.initials}
+                            </div>
+                            <p class="text-white font-medium">${participant.name}</p>
+                            <p class="text-gray-300 text-sm">Camera off</p>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-4 left-4 bg-black bg-opacity-50 px-2 py-1 rounded text-white text-sm">
+                        ${participant.name}
+                    </div>
+                    <div class="absolute top-4 right-4 flex space-x-1">
+                        <span class="bg-green-500 px-2 py-1 rounded text-xs text-white">🎤</span>
+                    </div>
+                `;
+                grid.appendChild(videoDiv);
+            });
+        }
+
+        // Meeting control functions
+        let isShareScreenOn = false;
+        let isWhiteboardOn = false;
+        let isRecording = false;
+        
+        function toggleShareScreen() {
+            const button = document.getElementById('shareScreenButton');
+            isShareScreenOn = !isShareScreenOn;
+            
+            if (isShareScreenOn) {
+                button.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                button.classList.add('bg-blue-500', 'hover:bg-blue-600');
+                button.querySelector('svg').classList.remove('text-gray-700');
+                button.querySelector('svg').classList.add('text-white');
+                showNotification('Screen sharing dimulai', 'success');
+            } else {
+                button.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                button.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                button.querySelector('svg').classList.remove('text-white');
+                button.querySelector('svg').classList.add('text-gray-700');
+                showNotification('Screen sharing dihentikan', 'info');
+            }
+        }
+        
+        function toggleWhiteboard() {
+            const button = document.getElementById('whiteboardButton');
+            isWhiteboardOn = !isWhiteboardOn;
+            
+            if (isWhiteboardOn) {
+                button.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                button.classList.add('bg-green-500', 'hover:bg-green-600');
+                button.querySelector('svg').classList.remove('text-gray-700');
+                button.querySelector('svg').classList.add('text-white');
+                showWhiteboardModal();
+                showNotification('Whiteboard dibuka', 'success');
+            } else {
+                button.classList.remove('bg-green-500', 'hover:bg-green-600');
+                button.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                button.querySelector('svg').classList.remove('text-white');
+                button.querySelector('svg').classList.add('text-gray-700');
+                hideWhiteboardModal();
+                showNotification('Whiteboard ditutup', 'info');
+            }
+        }
+        
+        function showWhiteboardModal() {
+            // Create whiteboard modal if it doesn't exist
+            let whiteboardModal = document.getElementById('whiteboardModal');
+            if (!whiteboardModal) {
+                whiteboardModal = document.createElement('div');
+                whiteboardModal.id = 'whiteboardModal';
+                whiteboardModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                whiteboardModal.innerHTML = `
+                    <div class="bg-white rounded-lg p-4 w-4/5 h-4/5 max-w-4xl max-h-screen overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Whiteboard</h3>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="clearWhiteboard()" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">
+                                    Clear
+                                </button>
+                                <button onclick="toggleWhiteboard()" class="text-gray-500 hover:text-gray-700">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="border border-gray-300 rounded-lg overflow-hidden" style="height: calc(100% - 60px);">
+                            <canvas id="whiteboardCanvas" class="w-full h-full cursor-crosshair"></canvas>
+                        </div>
+                        <div class="flex items-center justify-center mt-2 space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <label class="text-sm text-gray-700">Color:</label>
+                                <input type="color" id="brushColor" value="#000000" class="w-8 h-8 rounded border">
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <label class="text-sm text-gray-700">Size:</label>
+                                <input type="range" id="brushSize" min="1" max="20" value="3" class="w-20">
+                                <span id="brushSizeDisplay" class="text-sm text-gray-700 w-6">3</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(whiteboardModal);
+                
+                // Initialize whiteboard canvas
+                initializeWhiteboard();
+            }
+            whiteboardModal.style.display = 'flex';
+        }
+        
+        function hideWhiteboardModal() {
+            const whiteboardModal = document.getElementById('whiteboardModal');
+            if (whiteboardModal) {
+                whiteboardModal.style.display = 'none';
+            }
+        }
+        
+        function initializeWhiteboard() {
+            const canvas = document.getElementById('whiteboardCanvas');
+            const ctx = canvas.getContext('2d');
+            const brushColorInput = document.getElementById('brushColor');
+            const brushSizeInput = document.getElementById('brushSize');
+            const brushSizeDisplay = document.getElementById('brushSizeDisplay');
+            
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+            
+            // Set canvas size
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Drawing functions
+            function startDrawing(e) {
+                isDrawing = true;
+                const rect = canvas.getBoundingClientRect();
+                lastX = e.clientX - rect.left;
+                lastY = e.clientY - rect.top;
+            }
+            
+            function draw(e) {
+                if (!isDrawing) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const currentX = e.clientX - rect.left;
+                const currentY = e.clientY - rect.top;
+                
+                ctx.strokeStyle = brushColorInput.value;
+                ctx.lineWidth = brushSizeInput.value;
+                
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(currentX, currentY);
+                ctx.stroke();
+                
+                lastX = currentX;
+                lastY = currentY;
+            }
+            
+            function stopDrawing() {
+                isDrawing = false;
+            }
+            
+            // Event listeners
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousedown', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            });
+            
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousemove', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            });
+            
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                const mouseEvent = new MouseEvent('mouseup', {});
+                canvas.dispatchEvent(mouseEvent);
+            });
+            
+            // Brush size display update
+            brushSizeInput.addEventListener('input', () => {
+                brushSizeDisplay.textContent = brushSizeInput.value;
+            });
+        }
+        
+        function clearWhiteboard() {
+            const canvas = document.getElementById('whiteboardCanvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                showNotification('Whiteboard dibersihkan', 'info');
+            }
+        }
+        
+        function toggleRecording() {
+            const button = document.getElementById('recordButton');
+            isRecording = !isRecording;
+            
+            if (isRecording) {
+                button.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                button.classList.add('bg-red-500', 'hover:bg-red-600');
+                button.querySelector('svg').classList.remove('text-gray-700');
+                button.querySelector('svg').classList.add('text-white');
+                showNotification('Recording dimulai', 'success');
+            } else {
+                button.classList.remove('bg-red-500', 'hover:bg-red-600');
+                button.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                button.querySelector('svg').classList.remove('text-white');
+                button.querySelector('svg').classList.add('text-gray-700');
+                showNotification('Recording dihentikan', 'info');
+            }
+        }
+        
+        function toggleMicrophone() {
+            const button = document.getElementById('micButton');
+            isMicOn = !isMicOn;
+            
+            if (isMicOn) {
+                button.classList.remove('bg-red-500', 'hover:bg-red-600');
+                button.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                button.innerHTML = `
+                    <svg class="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/>
+                    </svg>
+                `;
+                showNotification('Mikrofon dinyalakan', 'success');
+            } else {
+                button.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                button.classList.add('bg-red-500', 'hover:bg-red-600');
+                button.innerHTML = `
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM15.657 6.343a1 1 0 011.414 0L18.485 7.757a1 1 0 010 1.414L17.071 10.585a1 1 0 11-1.414-1.414L16.242 8.586l-.585-.585a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                `;
+                showNotification('Mikrofon dimatikan', 'info');
+            }
+        }
+
+        // Global variable for camera stream
+        let localStream = null;
+        
+        async function toggleCamera() {
+            const button = document.getElementById('cameraButton');
+            const localVideo = document.getElementById('localVideo');
+            const placeholder = document.getElementById('localVideoPlaceholder');
+            const cameraStatus = document.getElementById('cameraStatus');
+            
+            if (!isCameraOn) {
+                try {
+                    // Check if getUserMedia is supported
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('Browser tidak mendukung akses kamera');
+                    }
+                    
+                    // Show loading state
+                    showNotification('Mengakses kamera...', 'info');
+                    
+                    // Request camera access with fallback options
+                    const constraints = {
+                        video: {
+                            width: { ideal: 640, max: 1280 },
+                            height: { ideal: 480, max: 720 },
+                            facingMode: 'user'
+                        },
+                        audio: false
+                    };
+                    
+                    localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                    
+                    // Ensure video element exists and is ready
+                    if (localVideo) {
+                        localVideo.srcObject = localStream;
+                        
+                        // Wait for video to be ready
+                        await new Promise((resolve, reject) => {
+                            localVideo.onloadedmetadata = () => {
+                                localVideo.play().then(resolve).catch(reject);
+                            };
+                            localVideo.onerror = reject;
+                            
+                            // Timeout after 5 seconds
+                            setTimeout(() => reject(new Error('Video loading timeout')), 5000);
+                        });
+                        
+                        localVideo.style.display = 'block';
+                        localVideo.style.width = '100%';
+                        localVideo.style.height = '100%';
+                        localVideo.style.objectFit = 'cover';
+                    }
+                    
+                    if (placeholder) {
+                        placeholder.style.display = 'none';
+                    }
+                    if (cameraStatus) {
+                        cameraStatus.style.display = 'inline-block';
+                    }
+                    
+                    // Update button appearance
+                    button.classList.remove('bg-red-500', 'hover:bg-red-600');
+                    button.classList.add('bg-green-500', 'hover:bg-green-600');
+                    button.innerHTML = `
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V9.414l3.707 3.707A1 1 0 0018 12V8a1 1 0 00-1.707-.707L13 10.586V7a2 2 0 00-2-2H4z" clip-rule="evenodd"/>
+                        </svg>
+                    `;
+                    
+                    isCameraOn = true;
+                    showNotification('Kamera berhasil dinyalakan!', 'success');
+                    
+                } catch (error) {
+                    console.error('Error accessing camera:', error);
+                    let errorMessage = 'Gagal mengakses kamera. ';
+                    
+                    if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+                        errorMessage += 'Izin kamera ditolak. Klik ikon kamera di address bar dan pilih "Allow".';
+                    } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+                        errorMessage += 'Kamera tidak ditemukan. Pastikan kamera terhubung.';
+                    } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+                        errorMessage += 'Kamera sedang digunakan aplikasi lain. Tutup aplikasi lain yang menggunakan kamera.';
+                    } else if (error.name === 'OverconstrainedError' || error.name === 'ConstraintNotSatisfiedError') {
+                        errorMessage += 'Kamera tidak mendukung pengaturan yang diminta.';
+                    } else if (error.message.includes('timeout')) {
+                        errorMessage += 'Timeout saat mengakses kamera. Coba lagi.';
+                    } else if (error.message.includes('tidak mendukung')) {
+                        errorMessage += 'Browser Anda tidak mendukung akses kamera. Gunakan Chrome, Firefox, atau Edge terbaru.';
+                    } else {
+                        errorMessage += 'Error tidak dikenal. Refresh halaman dan coba lagi.';
+                    }
+                    
+                    showNotification(errorMessage, 'error');
+                    
+                    // Reset button state on error
+                    button.classList.remove('bg-green-500', 'hover:bg-green-600');
+                    button.classList.add('bg-red-500', 'hover:bg-red-600');
+                    button.innerHTML = `
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A2 2 0 0018 13V8a1 1 0 00-1.447-.894L14 8.382V7a2 2 0 00-2-2H9.382l-7.089-7.089zM2 7a2 2 0 012-2h.382L2 7.382V7z" clip-rule="evenodd"/>
+                        </svg>
+                    `;
+                }
+            } else {
+                // Turn off camera
+                if (localStream) {
+                    localStream.getTracks().forEach(track => {
+                        track.stop();
+                        console.log('Camera track stopped:', track.label);
+                    });
+                    localStream = null;
+                }
+                
+                if (localVideo) {
+                    localVideo.srcObject = null;
+                    localVideo.style.display = 'none';
+                }
+                if (placeholder) {
+                    placeholder.style.display = 'flex';
+                }
+                if (cameraStatus) {
+                    cameraStatus.style.display = 'none';
+                }
+                
+                // Update button appearance
+                button.classList.remove('bg-green-500', 'hover:bg-green-600');
+                button.classList.add('bg-red-500', 'hover:bg-red-600');
+                button.innerHTML = `
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A2 2 0 0018 13V8a1 1 0 00-1.447-.894L14 8.382V7a2 2 0 00-2-2H9.382l-7.089-7.089zM2 7a2 2 0 012-2h.382L2 7.382V7z" clip-rule="evenodd"/>
+                    </svg>
+                `;
+                
+                isCameraOn = false;
+                showNotification('Kamera dimatikan', 'info');
+            }
+        }
+
+        function leaveMeeting() {
+            if (confirm('Apakah Anda yakin ingin meninggalkan meeting?')) {
+                // Save meeting to history before leaving
+                if (currentRoom) {
+                    saveMeetingToHistory(currentRoom, 'interrupted');
+                }
+                
+                // Stop camera stream
+                if (localStream) {
+                    localStream.getTracks().forEach(track => track.stop());
+                    localStream = null;
+                }
+                
+                // Stop meeting timer
+                if (meetingTimer) {
+                    clearInterval(meetingTimer);
+                    meetingTimer = null;
+                }
+                
+                // Hide whiteboard if open
+                if (isWhiteboardOn) {
+                    hideWhiteboardModal();
+                    isWhiteboardOn = false;
+                }
+                
+                // Reset meeting states
+                currentView = 'dashboard';
+                currentRoom = null;
+                meetingStartTime = null;
+                
+                // Reset control states
+                isMicOn = true;
+                isCameraOn = false;
+                isShareScreenOn = false;
+                isWhiteboardOn = false;
+                isRecording = false;
+                
+                // Reset button appearances
+                resetMeetingControls();
+                
+                // Show dashboard and hide meeting view
+                document.getElementById('meetingView').classList.add('hidden');
+                document.getElementById('dashboardView').style.display = 'block';
+                document.getElementById('mainContent').style.display = 'block';
+                document.getElementById('mainNav').style.display = 'block';
+                
+                showNotification('Anda telah keluar dari meeting', 'info');
+            }
+        }
+
+        function resetMeetingControls() {
+            // Reset microphone button
+            const micButton = document.getElementById('micButton');
+            if (micButton) {
+                micButton.classList.remove('bg-red-500', 'hover:bg-red-600');
+                micButton.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                micButton.innerHTML = `
+                    <svg class="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/>
+                    </svg>
+                `;
+            }
+            
+            // Reset camera button
+            const cameraButton = document.getElementById('cameraButton');
+            if (cameraButton) {
+                cameraButton.classList.remove('bg-red-500', 'hover:bg-red-600');
+                cameraButton.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                cameraButton.innerHTML = `
+                    <svg class="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V9.414l3.707 3.707A1 1 0 0018 12V8a1 1 0 00-1.707-.707L13 10.586V7a2 2 0 00-2-2H4z" clip-rule="evenodd"/>
+                    </svg>
+                `;
+            }
+            
+            // Reset share screen button
+            const shareScreenButton = document.getElementById('shareScreenButton');
+            if (shareScreenButton) {
+                shareScreenButton.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                shareScreenButton.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                const svg = shareScreenButton.querySelector('svg');
+                if (svg) {
+                    svg.classList.remove('text-white');
+                    svg.classList.add('text-gray-700');
+                }
+            }
+            
+            // Reset whiteboard button
+            const whiteboardButton = document.getElementById('whiteboardButton');
+            if (whiteboardButton) {
+                whiteboardButton.classList.remove('bg-green-500', 'hover:bg-green-600');
+                whiteboardButton.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                const svg = whiteboardButton.querySelector('svg');
+                if (svg) {
+                    svg.classList.remove('text-white');
+                    svg.classList.add('text-gray-700');
+                }
+            }
+            
+            // Reset record button
+            const recordButton = document.getElementById('recordButton');
+            if (recordButton) {
+                recordButton.classList.remove('bg-red-500', 'hover:bg-red-600');
+                recordButton.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                const svg = recordButton.querySelector('svg');
+                if (svg) {
+                    svg.classList.remove('text-white');
+                    svg.classList.add('text-gray-700');
+                }
+            }
+        }
+
+        function endMeeting() {
+            // Save meeting to history before ending
+            if (currentRoom) {
+                saveMeetingToHistory(currentRoom, 'completed');
+            }
+            
+            // Stop camera stream
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            
+            if (meetingTimer) {
+                clearInterval(meetingTimer);
+                meetingTimer = null;
+            }
+            
+            // Hide whiteboard if open
+            if (isWhiteboardOn) {
+                hideWhiteboardModal();
+            }
+            
+            currentView = 'dashboard';
+            currentRoom = null;
+            meetingStartTime = null;
+            
+            document.getElementById('meetingView').classList.add('hidden');
+            document.getElementById('dashboardView').style.display = 'block';
+            
+            // Reset states
+            isMicOn = true;
+            isCameraOn = false;
+            isShareScreenOn = false;
+            isWhiteboardOn = false;
+            isRecording = false;
+            
+            // Reset button appearances
+            resetMeetingControls();
+            
+            showNotification('Meeting berakhir dan disimpan ke riwayat', 'success');
+        }
+
+        // Profile functions
+        function showProfile() {
+            document.getElementById('profileModal').style.display = 'flex';
+            loadProfileData();
+        }
+        
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+        
+        function loadProfileData() {
+            if (currentUser) {
+                document.getElementById('profileFullName').value = currentUser.fullName;
+                document.getElementById('profileUsername').value = currentUser.username;
+                document.getElementById('profileEmail').value = currentUser.email;
+                document.getElementById('profileJoinDate').value = new Date(currentUser.joinDate).toLocaleDateString('id-ID');
+                
+                const initials = currentUser.fullName.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.getElementById('profileInitialsLarge').textContent = initials;
+                
+                if (currentUser.profileImage) {
+                    document.getElementById('profileImagePreview').src = currentUser.profileImage;
+                    document.getElementById('profileImagePreview').style.display = 'block';
+                    document.getElementById('profileInitialsLarge').style.display = 'none';
+                } else {
+                    document.getElementById('profileImagePreview').style.display = 'none';
+                    document.getElementById('profileInitialsLarge').style.display = 'flex';
+                }
+                
+                // Check username change eligibility
+                const canChangeUsername = checkUsernameChangeEligibility();
+                const editBtn = document.getElementById('editUsernameBtn');
+                const infoText = document.getElementById('usernameChangeInfo');
+                
+                if (canChangeUsername) {
+                    editBtn.disabled = false;
+                    editBtn.classList.remove('bg-gray-400');
+                    editBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    infoText.textContent = 'Username dapat diubah setiap 14 hari';
+                    infoText.className = 'text-xs text-gray-500 mt-1';
+                } else {
+                    editBtn.disabled = true;
+                    editBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                    editBtn.classList.add('bg-gray-400');
+                    const daysLeft = getDaysUntilUsernameChange();
+                    infoText.textContent = `Username dapat diubah dalam ${daysLeft} hari`;
+                    infoText.className = 'text-xs text-red-500 mt-1';
+                }
+            }
+        }
+        
+        function checkUsernameChangeEligibility() {
+            if (!currentUser.lastUsernameChange) return true;
+            
+            const lastChange = new Date(currentUser.lastUsernameChange);
+            const now = new Date();
+            const daysDiff = Math.floor((now - lastChange) / (1000 * 60 * 60 * 24));
+            
+            return daysDiff >= 14;
+        }
+        
+        function getDaysUntilUsernameChange() {
+            if (!currentUser.lastUsernameChange) return 0;
+            
+            const lastChange = new Date(currentUser.lastUsernameChange);
+            const now = new Date();
+            const daysDiff = Math.floor((now - lastChange) / (1000 * 60 * 60 * 24));
+            
+            return Math.max(0, 14 - daysDiff);
+        }
+        
+        function enableUsernameEdit() {
+            if (!checkUsernameChangeEligibility()) {
+                showNotification('Username hanya dapat diubah setiap 14 hari', 'warning');
+                return;
+            }
+            
+            const usernameInput = document.getElementById('profileUsername');
+            const editBtn = document.getElementById('editUsernameBtn');
+            
+            usernameInput.readOnly = false;
+            usernameInput.focus();
+            editBtn.textContent = 'Batal';
+            editBtn.onclick = cancelUsernameEdit;
+        }
+        
+        function cancelUsernameEdit() {
+            const usernameInput = document.getElementById('profileUsername');
+            const editBtn = document.getElementById('editUsernameBtn');
+            
+            usernameInput.readOnly = true;
+            usernameInput.value = currentUser.username;
+            editBtn.textContent = 'Edit';
+            editBtn.onclick = enableUsernameEdit;
+        }
+        
+        function handleProfileImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Check file type
+                if (!file.type.startsWith('image/')) {
+                    showNotification('File harus berupa gambar (JPG, PNG, GIF)', 'error');
+                    event.target.value = ''; // Clear the input
+                    return;
+                }
+                
+                // Check file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    showNotification('Ukuran file terlalu besar (maksimal 5MB)', 'error');
+                    event.target.value = ''; // Clear the input
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageData = e.target.result;
+                    const previewImg = document.getElementById('profileImagePreview');
+                    const initialsDiv = document.getElementById('profileInitialsLarge');
+                    
+                    if (previewImg && initialsDiv) {
+                        previewImg.src = imageData;
+                        previewImg.style.display = 'block';
+                        initialsDiv.style.display = 'none';
+                        showNotification('Foto profil berhasil dipilih', 'success');
+                    }
+                };
+                reader.onerror = function() {
+                    showNotification('Gagal membaca file gambar', 'error');
+                    event.target.value = ''; // Clear the input
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function saveProfile() {
+            const fullName = document.getElementById('profileFullName').value.trim();
+            const username = document.getElementById('profileUsername').value.trim();
+            const email = document.getElementById('profileEmail').value.trim();
+            
+            if (!fullName || !username || !email) {
+                showNotification('Mohon isi semua kolom', 'error');
+                return;
+            }
+            
+            // Check if new username is already taken (excluding current user)
+            if (username !== currentUser.username && users.find(u => u.username === username)) {
+                showNotification('Username sudah digunakan, pilih username lain', 'error');
+                return;
+            }
+            
+            // Update user data
+            const usernameChanged = username !== currentUser.username;
+            currentUser.fullName = fullName;
+            currentUser.email = email;
+            
+            if (usernameChanged) {
+                currentUser.username = username;
+                currentUser.lastUsernameChange = new Date().toISOString();
+            }
+            
+            // Update profile image if changed
+            const profileImagePreview = document.getElementById('profileImagePreview');
+            if (profileImagePreview && profileImagePreview.style.display === 'block' && profileImagePreview.src) {
+                currentUser.profileImage = profileImagePreview.src;
+            }
+            
+            // Update users array
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex] = { ...currentUser };
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('minglez_currentUser', JSON.stringify(currentUser));
+            saveData();
+            
+            // Update display
+            updateUserDisplay();
+            
+            // Reset username edit state
+            const usernameInput = document.getElementById('profileUsername');
+            const editBtn = document.getElementById('editUsernameBtn');
+            if (usernameInput && editBtn) {
+                usernameInput.readOnly = true;
+                editBtn.textContent = 'Edit';
+                editBtn.onclick = enableUsernameEdit;
+            }
+            
+            closeProfileModal();
+            showNotification('Profile berhasil diperbarui!', 'success');
+        }
+
+        // Settings functions
+        function showSettings() {
+            document.getElementById('settingsModal').style.display = 'flex';
+            loadSettingsData();
+        }
+        
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+        
+        function loadSettingsData() {
+            // Load current settings or set defaults
+            const micSelect = document.getElementById('microphoneSelect');
+            const speakerSelect = document.getElementById('speakerSelect');
+            const cameraSelect = document.getElementById('cameraSelect');
+            const videoQualitySelect = document.getElementById('videoQualitySelect');
+            const meetingNotifications = document.getElementById('meetingNotifications');
+            const chatNotifications = document.getElementById('chatNotifications');
+            
+            if (micSelect) micSelect.value = userSettings.microphone || 'Default Microphone';
+            if (speakerSelect) speakerSelect.value = userSettings.speaker || 'Default Speaker';
+            if (cameraSelect) cameraSelect.value = userSettings.camera || 'Default Camera';
+            if (videoQualitySelect) videoQualitySelect.value = userSettings.videoQuality || 'HD (720p)';
+            if (meetingNotifications) meetingNotifications.checked = userSettings.meetingNotifications !== false;
+            if (chatNotifications) chatNotifications.checked = userSettings.chatNotifications !== false;
+        }
+        
+        function saveSettings() {
+            // Get values from form elements with null checks
+            const micSelect = document.getElementById('microphoneSelect');
+            const speakerSelect = document.getElementById('speakerSelect');
+            const cameraSelect = document.getElementById('cameraSelect');
+            const videoQualitySelect = document.getElementById('videoQualitySelect');
+            const meetingNotifications = document.getElementById('meetingNotifications');
+            const chatNotifications = document.getElementById('chatNotifications');
+            
+            // Validate elements exist
+            if (!micSelect || !speakerSelect || !cameraSelect || !videoQualitySelect || 
+                !meetingNotifications || !chatNotifications) {
+                showNotification('Error: Form elements tidak ditemukan', 'error');
+                return;
+            }
+            
+            // Update settings object
+            userSettings.microphone = micSelect.value;
+            userSettings.speaker = speakerSelect.value;
+            userSettings.camera = cameraSelect.value;
+            userSettings.videoQuality = videoQualitySelect.value;
+            userSettings.meetingNotifications = meetingNotifications.checked;
+            userSettings.chatNotifications = chatNotifications.checked;
+            
+            // Save to localStorage
+            localStorage.setItem('minglez_settings', JSON.stringify(userSettings));
+            
+            // Close modal first, then show notification
+            closeSettingsModal();
+            showNotification('Pengaturan berhasil disimpan!', 'success');
+        }
+
+        // Invite functions
+        function showInviteModal() {
+            document.getElementById('inviteModal').style.display = 'flex';
+        }
+        
+        function closeInviteModal() {
+            document.getElementById('inviteModal').style.display = 'none';
+            document.getElementById('inviteUsername').value = '';
+            document.getElementById('inviteMessage').value = '';
+        }
+        
+        function sendInvite() {
+            const usernameInput = document.getElementById('inviteUsername');
+            const messageInput = document.getElementById('inviteMessage');
+            
+            if (!usernameInput || !messageInput) {
+                showNotification('Form tidak ditemukan', 'error');
+                return;
+            }
+            
+            const username = usernameInput.value.trim();
+            const message = messageInput.value.trim();
+            
+            if (!username) {
+                showNotification('Mohon masukkan username teman', 'error');
+                return;
+            }
+            
+            // Check if user exists
+            const targetUser = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+            if (!targetUser) {
+                showNotification(`Username "${username}" tidak ditemukan. Pastikan username benar.`, 'error');
+                return;
+            }
+            
+            if (targetUser.id === currentUser.id) {
+                showNotification('Anda tidak dapat mengundang diri sendiri', 'error');
+                return;
+            }
+            
+            // Create invite notification (simulate)
+            const inviteData = {
+                id: Date.now(),
+                from: currentUser.fullName,
+                fromUsername: currentUser.username,
+                to: targetUser.fullName,
+                toUsername: targetUser.username,
+                message: message || `${currentUser.fullName} mengundang Anda untuk bergabung di Minglez`,
+                timestamp: new Date().toISOString(),
+                roomId: currentRoom ? currentRoom.id : null
+            };
+            
+            // Save invite to localStorage (for demo purposes)
+            let invites = JSON.parse(localStorage.getItem('minglez_invites')) || [];
+            invites.push(inviteData);
+            localStorage.setItem('minglez_invites', JSON.stringify(invites));
+            
+            // Clear form and close modal
+            usernameInput.value = '';
+            messageInput.value = '';
+            closeInviteModal();
+            
+            showNotification(`Invite berhasil dikirim ke ${targetUser.fullName} (@${username})!`, 'success');
+        }
+
+        // Help functions
+        function showHelp() {
+            document.getElementById('helpModal').style.display = 'flex';
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').style.display = 'none';
+        }
+
+        // Utility functions
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 z-50 p-4 rounded-lg glass-card fade-in';
+            
+            const colors = {
+                success: 'border-l-4 border-green-500',
+                warning: 'border-l-4 border-yellow-500',
+                error: 'border-l-4 border-red-500',
+                info: 'border-l-4 border-blue-500'
+            };
+            
+            notification.classList.add(colors[type] || colors.info);
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-900">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-500 hover:text-gray-700 ml-4">×</button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        function refreshSchedule() {
+            loadScheduledMeetings();
+            showNotification('Schedule refreshed', 'success');
+        }
+
+        // Event listeners for Enter key
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (e.target.id === 'loginUsername' || e.target.id === 'loginPassword') {
+                    login();
+                } else if (e.target.id === 'registerFullName' || e.target.id === 'registerUsername' || 
+                          e.target.id === 'registerEmail' || e.target.id === 'registerPassword') {
+                    register();
+                } else if (e.target.id === 'joinRoomId' || e.target.id === 'joinUserName') {
+                    joinMeetingRoom();
+                } else if (e.target.id === 'inviteUsername') {
+                    sendInvite();
+                }
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96d8e4cb973e3d95',t:'MTc1NDkyNzQ3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
